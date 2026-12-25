@@ -12,6 +12,19 @@ describe("providers", () => {
     expect(decodeJobId(Buffer.from(JSON.stringify({ p: "fal", m: "evil", r: "x" })).toString("base64url"))).toBeNull();
   });
 
+  it("demo mode returns matching sample photos, labelled as samples", async () => {
+    const s = await mockProvider.submit({ model: "edit", prompt: "p", images: [PIXEL], resolution: "1K", options: {}, count: 3, toolId: "virtual-staging" });
+    expect(s.outputs).toHaveLength(3);
+    for (const o of s.outputs!) {
+      expect(o.url).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+      expect(o.mock).toBe(true);
+      expect(o.note).toMatch(/Demo sample.*not made from your image/);
+    }
+    // Tools whose output should look like the input keep the tinted copy of your image.
+    const up = await mockProvider.submit({ model: "upscale", prompt: "p", images: [PIXEL], resolution: "1K", options: {}, toolId: "upscale" });
+    expect(up.outputs?.[0].url.startsWith("data:image/svg+xml")).toBe(true);
+  });
+
   it("mock mode completes at once without calling any model", async () => {
     const s = await mockProvider.submit({ model: "edit", prompt: "a <house>", images: [PIXEL], resolution: "1K", options: {} });
     expect(s.status).toBe("COMPLETED");

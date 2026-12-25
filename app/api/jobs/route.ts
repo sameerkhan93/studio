@@ -56,6 +56,7 @@ export async function POST(req: Request) {
     resolution: body.resolution,
     options: body.options,
     count: body.variations,
+    toolId: tool.id,
   });
 
   if (state.status === "FAILED") {

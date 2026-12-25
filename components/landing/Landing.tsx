@@ -10,6 +10,7 @@ import { Preloader } from "@/components/landing/Preloader";
 import { Process } from "@/components/landing/Process";
 import { Showcase } from "@/components/landing/Showcase";
 import { Stats } from "@/components/landing/Stats";
+import { ToolStack } from "@/components/landing/ToolStack";
 
 export function Landing() {
   useSmoothScroll();
@@ -23,6 +24,7 @@ export function Landing() {
         <Hero ready={ready} />
         <Stats />
         <Journey />
+        <ToolStack />
         <Showcase />
         <Marquee />
         <Process />

@@ -8,7 +8,8 @@ import { scrollToId } from "@/components/landing/motion";
 
 const LINKS = [
   { id: "workflow", label: "Workflow" },
-  { id: "tools", label: "Tools" },
+  { id: "groups", label: "Tools" },
+  { id: "tools", label: "Before and after" },
   { id: "process", label: "How it works" },
 ];
 
@@ -34,12 +35,15 @@ export function Nav() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${hidden ? "-translate-y-full" : ""} ${
-        solid ? "border-b border-line bg-bg/80 backdrop-blur-md" : "bg-transparent"
+        solid ? "border-b border-line/70 bg-bg/70 backdrop-blur-xl" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 md:px-10">
-        <Link href="/" className="roll-host font-display text-xl tracking-tight text-ink">
-          <Roll text="Morphe" /> <span className="text-accent">Studio</span>
+        <Link href="/" className="roll-host flex items-center gap-2.5 font-display text-xl text-ink">
+          <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-[10px] bg-grad text-white shadow-[0_6px_18px_-6px_rgb(90_69_245/0.7)]" aria-hidden="true">
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>
+          </span>
+          <span><Roll text="Morphe" /> <span className="italic text-muted">Studio</span></span>
         </Link>
         <nav className="hidden items-center gap-8 text-sm text-ink-2 md:flex" aria-label="Sections">
           {LINKS.map((l) => (
@@ -49,8 +53,8 @@ export function Nav() {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <Link href="/studio" className="roll-host hidden rounded-full bg-accent px-5 py-2 text-sm font-semibold text-on-accent transition hover:bg-accent-hover sm:inline-flex">
+          <ThemeToggle compact />
+          <Link href="/studio" className="roll-host btn-grad hidden rounded-full px-5 py-2.5 text-sm font-semibold sm:inline-flex">
             <Roll text="Open the studio" />
           </Link>
           <button type="button" onClick={() => setOpen((o) => !o)} className="flex h-9 w-9 flex-col items-center justify-center gap-1.5 md:hidden" aria-label="Menu" aria-expanded={open}>
@@ -74,7 +78,7 @@ export function Nav() {
               {l.label}
             </button>
           ))}
-          <Link href="/studio" className="mt-3 inline-flex rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent">
+          <Link href="/studio" className="btn-grad mt-3 inline-flex rounded-full px-5 py-2.5 text-sm font-semibold">
             Open the studio
           </Link>
         </div>

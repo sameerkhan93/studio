@@ -13,19 +13,34 @@ a staged room or a short video.
 | Refine | Edit part of an image (paint a mask), Upscale 2x/4x | Same / Clarity Upscaler |
 | Create | Render to video (5 or 10 s), Concept from text | Kling 2.5 Turbo Pro / Nano Banana 2 |
 
-## Landing page and themes
+## Landing page, photos and themes
 
 - `/` is the landing page for architects; the studio lives at `/studio`, `/tools/<id>` and `/results`.
-- Motion (GSAP + ScrollTrigger, Lenis smooth scroll): a grid-lined intro loader with a counter (once
-  per session), a pinned hero where scrolling draws a house, fills its materials and turns it to dusk,
-  word-by-word text reveals, count-up stats with self-drawing rules, a sideways-scrolling architects
-  section, a numbered before/after slider with wipe transitions, an endless strip, rolling-letter
-  hover on links and a magnetic closing button. All of it switches off for people who ask their
-  system for reduced motion.
-- Themes: a concrete, ink and copper palette in light and dark. The switch is in the side menu and
-  the landing nav; the choice is saved, and first visits follow the system setting. Colours are CSS
-  variables in `app/globals.css`, used through Tailwind tokens such as `bg-surface`, `text-ink` and
-  `bg-accent`.
+- Motion (GSAP + ScrollTrigger, Lenis smooth scroll):
+  - a grid-lined intro loader with a counter (once per session);
+  - a pinned hero, about five screens of scroll: the headline parts, a small framed pencil sketch
+    opens up to fill the page, a render line sweeps it into the finished photo, then studio details
+    and a closing line settle over it;
+  - word-by-word text reveals and count-up stats;
+  - a sideways-scrolling architects section with photo cards;
+  - a pinned stack of the four tool groups, each card sliding up over the last;
+  - a numbered before/after slider, an endless strip, a parallax closing photo, rolling-letter hover
+    on links and a magnetic closing button.
+  All of it switches off for people who ask their system for reduced motion.
+- Photos: 13 real architecture photos from Unsplash, free for commercial use under the Unsplash
+  License. They are listed with photographers in `CREDITS.md` and defined in `lib/photos.ts`. They
+  load from Unsplash's image CDN by default; run `npm run photos` and set `NEXT_PUBLIC_LOCAL_PHOTOS=1`
+  to serve copies from `public/photos` instead. The "input" side of the landing page's before/after
+  is the same photo with a pencil or clay filter (`components/PencilFilter.tsx`), and the page says so.
+- Demo mode returns matching sample photos for render, staging and dusk tools, each labelled as a
+  sample that was not made from your image. Upscale, floor plan and edit still show a tinted copy of
+  your own image. Most tools also offer "Try a sample photo" on the empty canvas.
+- Themes: light by default, dark on request. The palette is gallery ivory and deep ink with a violet
+  to coral gradient, plus teal and amber; each tool group has its own colour (`lib/groups.ts`). Type
+  is Fraunces (display) and Inter Tight (text), bundled with the app. The switch is in the landing nav
+  and the side menu; the choice is saved, and where the browser supports it the new theme spreads out
+  in a circle from the switch. Colours are CSS variables in `app/globals.css`, used through Tailwind
+  tokens such as `bg-surface`, `text-ink`, `bg-accent` and `text-teal`.
 
 ## The workspace
 
@@ -64,6 +79,7 @@ jsdom) and a production build.
 | `FAL_KEY` | For real output | fal.ai API key. Server-side only, never sent to the browser. |
 | `STUDIO_ACCESS_CODE` | Recommended on a public URL | Every generation needs this code, so strangers can't spend your credits. |
 | `FAL_MODEL_*` | No | Swap any model endpoint (see `.env.example`). |
+| `NEXT_PUBLIC_LOCAL_PHOTOS` | No | Set to `1` after `npm run photos` to serve the photos from your own domain. |
 
 ## Cost per run (fal.ai list prices, Dec 2026)
 

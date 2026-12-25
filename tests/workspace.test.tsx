@@ -114,7 +114,7 @@ describe("side menu", () => {
     render(<Sidebar mode="mock" />);
     const nav = screen.getByRole("navigation", { name: "Tools" });
     expect(within(nav).getAllByRole("link").length).toBe(16);
-    expect(within(nav).getByRole("link", { name: /Exterior render/ }).className).toContain("accent");
+    expect(within(nav).getByRole("link", { name: /Exterior render/ }).className).toContain("bg-ink");
     expect(screen.getByText(/Demo mode/)).toBeTruthy();
   });
 });

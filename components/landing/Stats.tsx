@@ -45,7 +45,7 @@ export function Stats() {
     <section id="stats" ref={root} className="relative bg-bg py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:items-end">
-          <SplitReveal as="h2" text="The detail stays yours. The hours come back." className="font-display text-3xl leading-tight text-ink md:text-5xl" />
+          <SplitReveal as="h2" text="The detail stays yours. The hours come back." className="font-display text-4xl font-light leading-[1.05] text-ink md:text-6xl" />
           <SplitReveal
             text="Morphe Studio keeps your geometry, your camera and your intent. It adds the light, the materials and the life, so you spend the afternoon designing instead of waiting on a render farm."
             className="max-w-xl text-base leading-relaxed text-muted md:text-lg"
@@ -57,7 +57,7 @@ export function Stats() {
           {STATS.map((s, i) => (
             <div key={s.label} className="relative px-1 py-10 md:px-6">
               {i > 0 && <span data-vrule className="absolute left-0 top-6 hidden h-[calc(100%-3rem)] w-px origin-top bg-line md:block" />}
-              <dd className="font-display text-5xl tracking-tight text-ink md:text-6xl">
+              <dd className="font-display text-5xl font-light text-ink md:text-7xl" style={{ color: `var(${["--violet", "--teal", "--coral", "--amber"][i]})` }}>
                 {s.prefix}
                 <span data-num={s.value} data-dec={s.decimals}>
                   {s.value.toFixed(s.decimals)}
