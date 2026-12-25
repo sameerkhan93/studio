@@ -1,9 +1,11 @@
-# Handover (2026-12-24)
+# Handover (updated 2026-12-25)
 
-Status: v0.1 render core. 13 tools, demo mode by default.
+Status: v0.2 workspace. 13 tools in a side menu + canvas + settings panel layout, demo mode by default.
 
 Verified here:
-- `npm run typecheck`, `npm test` (10 tests) and `npm run build` pass.
+- `npm run typecheck`, `npm test` (19 tests, including the workspace UI in jsdom) and `npm run build` pass.
+- Workspace UI tests cover: empty canvas intro, upload, 3 variations, picking a variation, compare
+  slider, the paint-first rule for edits, text-to-image with no upload, and server errors.
 - All 13 tools return results through the API in demo mode; missing image, missing mask, missing
   description, unknown tool and non-image uploads are all refused with a plain message.
 - Access code blocks generation when set.

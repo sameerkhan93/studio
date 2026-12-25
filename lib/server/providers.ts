@@ -14,7 +14,8 @@ export interface JobOutput {
 export interface JobState {
   jobId: string;
   status: JobStatus;
-  output?: JobOutput;
+  /** All results; several when variations were asked for. */
+  outputs?: JobOutput[];
   error?: string;
 }
 
@@ -25,6 +26,8 @@ export interface GenerateRequest {
   images: string[];
   resolution: "1K" | "2K" | "4K";
   options: Record<string, string>;
+  /** Variations to return (1 to 4); only image-edit and text-to-image models honour it. */
+  count?: number;
 }
 
 export interface Provider {
@@ -85,9 +88,16 @@ function escapeXml(s: string): string {
   return s.replace(/[<>&"']/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" })[c]!);
 }
 
-export function mockImage(req: Pick<GenerateRequest, "images" | "prompt" | "model">): string {
+const MOCK_TONES = [
+  "0.45 0.45 0.2 0 0.05  0.35 0.45 0.15 0 0.03  0.25 0.3 0.2 0 0  0 0 0 1 0",
+  "0.3 0.4 0.3 0 0  0.3 0.5 0.3 0 0.02  0.35 0.45 0.4 0 0.06  0 0 0 1 0",
+  "0.55 0.35 0.15 0 0.08  0.3 0.4 0.15 0 0.02  0.15 0.25 0.2 0 0  0 0 0 1 0",
+  "0.35 0.35 0.35 0 0.02  0.35 0.35 0.35 0 0.02  0.4 0.4 0.45 0 0.05  0 0 0 1 0",
+];
+
+export function mockImage(req: Pick<GenerateRequest, "images" | "prompt" | "model">, variant = 0): string {
   const src = req.images[0];
-  const label = req.model === "video" ? "MOCK VIDEO (still preview)" : "MOCK RENDER";
+  const label = req.model === "video" ? "MOCK VIDEO (still preview)" : `MOCK RENDER ${variant + 1}`;
   const promptLine = escapeXml(req.prompt.slice(0, 110) + (req.prompt.length > 110 ? "…" : ""));
   const picture = src
     ? `<image href="${src}" x="0" y="0" width="1024" height="768" preserveAspectRatio="xMidYMid slice" filter="url(#tone)"/>`
@@ -95,7 +105,7 @@ export function mockImage(req: Pick<GenerateRequest, "images" | "prompt" | "mode
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="768" viewBox="0 0 1024 768">
 <defs>
 <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f2937"/><stop offset="1" stop-color="#b45309"/></linearGradient>
-<filter id="tone"><feColorMatrix type="matrix" values="0.45 0.45 0.2 0 0.05  0.35 0.45 0.15 0 0.03  0.25 0.3 0.2 0 0  0 0 0 1 0"/></filter>
+<filter id="tone"><feColorMatrix type="matrix" values="${MOCK_TONES[variant % MOCK_TONES.length]}"/></filter>
 </defs>
 ${picture}
 <rect x="0" y="668" width="1024" height="100" fill="#000" fill-opacity="0.6"/>
@@ -108,18 +118,15 @@ ${picture}
 export const mockProvider: Provider = {
   name: "mock",
   async submit(req) {
+    const count = req.model === "edit" || req.model === "editPro" || req.model === "textToImage" ? clampCount(req.count) : 1;
+    const note =
+      req.model === "video"
+        ? "Demo mode shows a still. With a fal.ai key this tool returns an MP4."
+        : "Demo mode: no model was called and nothing was spent.";
     return {
       jobId: "mock",
       status: "COMPLETED",
-      output: {
-        kind: "image",
-        url: mockImage(req),
-        mock: true,
-        note:
-          req.model === "video"
-            ? "Mock mode shows a still. With a fal.ai key this tool returns an MP4."
-            : "Mock mode: no model was called and nothing was spent.",
-      },
+      outputs: Array.from({ length: count }, (_, i) => ({ kind: "image" as const, url: mockImage(req, i), mock: true, note })),
     };
   },
   async status() {
@@ -136,6 +143,10 @@ function dataUrlToBlob(dataUrl: string): Blob {
   return new Blob([bytes], { type: m[1] });
 }
 
+export function clampCount(n: number | undefined): number {
+  return Math.min(4, Math.max(1, Math.round(n ?? 1)));
+}
+
 function buildFalInput(req: GenerateRequest, urls: string[]): Record<string, unknown> {
   switch (req.model) {
     case "edit":
@@ -143,7 +154,7 @@ function buildFalInput(req: GenerateRequest, urls: string[]): Record<string, unk
       return {
         prompt: req.prompt,
         image_urls: urls,
-        num_images: 1,
+        num_images: clampCount(req.count),
         resolution: req.resolution,
         output_format: "jpeg",
         aspect_ratio: "auto",
@@ -151,7 +162,7 @@ function buildFalInput(req: GenerateRequest, urls: string[]): Record<string, unk
     case "textToImage":
       return {
         prompt: req.prompt,
-        num_images: 1,
+        num_images: clampCount(req.count),
         resolution: req.resolution,
         output_format: "jpeg",
         aspect_ratio: req.options.aspect ?? "16:9",
@@ -173,16 +184,16 @@ function buildFalInput(req: GenerateRequest, urls: string[]): Record<string, unk
   }
 }
 
-/** Pulls the first image or video URL out of any fal result shape we use. */
-export function extractOutput(model: ModelKey, data: unknown): JobOutput | null {
+/** Pulls every image or video URL out of the fal result shapes we use. */
+export function extractOutputs(model: ModelKey, data: unknown): JobOutput[] {
   const d = data as Record<string, any> | null;
-  if (!d) return null;
+  if (!d) return [];
   if (model === "video") {
     const url = d.video?.url;
-    return typeof url === "string" ? { kind: "video", url } : null;
+    return typeof url === "string" ? [{ kind: "video", url }] : [];
   }
-  const url = d.images?.[0]?.url ?? d.image?.url;
-  return typeof url === "string" ? { kind: "image", url } : null;
+  const urls: unknown[] = Array.isArray(d.images) ? d.images.map((i: any) => i?.url) : [d.image?.url];
+  return urls.filter((u): u is string => typeof u === "string").map((url) => ({ kind: "image", url }));
 }
 
 function mapStatus(s: string): JobStatus {
@@ -222,9 +233,9 @@ export function falProvider(key: string): Provider {
         const status = mapStatus(st.status);
         if (status !== "COMPLETED") return { jobId, status };
         const result = await fal.queue.result(endpoint, { requestId: t.r });
-        const output = extractOutput(t.m, result.data);
-        return output
-          ? { jobId, status, output }
+        const outputs = extractOutputs(t.m, result.data);
+        return outputs.length
+          ? { jobId, status, outputs }
           : { jobId, status: "FAILED", error: "The model finished but returned no file." };
       } catch (e) {
         return { jobId, status: "FAILED", error: errorMessage(e) };

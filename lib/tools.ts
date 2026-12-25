@@ -11,8 +11,21 @@ export interface ToolOption {
   choices: string[];
 }
 
+export interface ToolInclude {
+  id: string;
+  label: string;
+  hint: string;
+  /** Sentence added to the prompt when ticked. */
+  prompt: string;
+  default?: boolean;
+}
+
 export interface ToolDef {
   id: string;
+  /** Short lines shown on the empty canvas: what the tool does. */
+  highlights?: string[];
+  /** Tick boxes that add details to the result. */
+  includes?: ToolInclude[];
   name: string;
   group: ToolGroup;
   blurb: string;
@@ -247,7 +260,78 @@ export const TOOLS: ToolDef[] = [
   },
 ];
 
+const EXTERIOR_INCLUDES: ToolInclude[] = [
+  { id: "landscaping", label: "Add landscaping", hint: "Lawn, planting and trees around the building", prompt: "Add lawn, planting and trees around the building without covering it.", default: true },
+  { id: "people", label: "Add people", hint: "A few people for scale", prompt: "Add a few naturally posed people for scale." },
+  { id: "cars", label: "Add cars", hint: "A parked car where a driveway or street allows", prompt: "Add a parked car where a driveway or street allows." },
+  { id: "lights", label: "Lights on inside", hint: "Warm light in the windows", prompt: "Turn on warm interior lights visible through the windows." },
+  { id: "cinematic", label: "Cinematic look", hint: "Deeper shadows and richer contrast", prompt: "Use a cinematic grade with deeper shadows and richer contrast." },
+];
+
+const INTERIOR_INCLUDES: ToolInclude[] = [
+  { id: "plants", label: "Add plants", hint: "Indoor plants and greenery", prompt: "Add a few indoor plants.", default: true },
+  { id: "art", label: "Add art and decor", hint: "Wall art, books and objects", prompt: "Add tasteful wall art, books and decorative objects." },
+  { id: "people", label: "Add people", hint: "A person for scale and life", prompt: "Add one naturally posed person for scale." },
+  { id: "cinematic", label: "Editorial look", hint: "Magazine-style light and contrast", prompt: "Light it like an interiors magazine shoot with soft contrast." },
+];
+
+const EXTRAS: Record<string, Pick<ToolDef, "highlights" | "includes">> = {
+  "exterior-render": {
+    highlights: ["Your building stays: massing, roof, openings and camera are kept", "Works from photos, clay models, elevations and screenshots", "Bare models get real materials, ground and sky", "Any light, from morning to night"],
+    includes: EXTERIOR_INCLUDES,
+  },
+  "interior-render": {
+    highlights: ["Walls, windows and camera stay where they are", "Works from photos, sketches and model views", "Furniture and finishes at real scale"],
+    includes: INTERIOR_INCLUDES,
+  },
+  "floor-plan-render": {
+    highlights: ["Every wall, door and window stays where the plan shows it", "Rooms furnished for their likely use", "Top-down colour plan or 3D cutaway"],
+    includes: [{ id: "labels", label: "Keep room labels", hint: "Leave the plan's room names visible", prompt: "Keep the plan's original room name labels legible." }],
+  },
+  "sketch-to-render": {
+    highlights: ["Follows your lines as closely as you choose", "Exterior, interior or landscape", "Add a reference photo to set materials"],
+    includes: EXTERIOR_INCLUDES.slice(0, 3),
+  },
+  "model-to-render": {
+    highlights: ["Upload a SketchUp, Revit, Rhino or Archicad screenshot", "Interface, grid and edge lines are removed", "Flat colours become real materials"],
+    includes: EXTERIOR_INCLUDES,
+  },
+  renovate: {
+    highlights: ["Keeps walls, windows and camera", "Paint an area to change only that part", "Great for before/after pitches"],
+    includes: INTERIOR_INCLUDES.slice(0, 2),
+  },
+  "virtual-staging": {
+    highlights: ["Furniture at realistic scale, with matching shadows", "Walls, floor and view stay untouched", "Pick the room type and style"],
+    includes: [
+      { id: "rug", label: "Add rugs", hint: "Area rugs under furniture", prompt: "Add area rugs under the main furniture.", default: true },
+      { id: "art", label: "Add art", hint: "Framed art on the walls", prompt: "Hang one or two framed artworks." },
+      { id: "plants", label: "Add plants", hint: "Indoor plants", prompt: "Add a couple of indoor plants." },
+    ],
+  },
+  declutter: { highlights: ["Removes furniture and clutter", "Rebuilds the floor and walls behind", "Paint an area to remove only that"] },
+  "day-to-dusk": {
+    highlights: ["Twilight sky and warm lights", "The building and garden stay the same", "The listing shot that gets clicks"],
+    includes: [{ id: "pool", label: "Pool lights on", hint: "If there is a pool", prompt: "If there is a pool, turn on its underwater lights." }],
+  },
+  "image-edit": { highlights: ["Paint over the part to change", "Describe the change in plain words", "Everything else stays as it is"] },
+  upscale: { highlights: ["2x or 4x larger", "Sharper edges and textures", "Ready for print boards"] },
+  "image-to-video": { highlights: ["Smooth camera moves", "The building stays rigid", "5 or 10 second clips"] },
+  "text-to-image": { highlights: ["Describe a concept in plain words", "Up to 4 variations at once", "Pick a shape for boards or social posts"] },
+};
+
+for (const t of TOOLS) Object.assign(t, EXTRAS[t.id] ?? {});
+
 export const GROUPS: ToolGroup[] = ["Render", "Real estate", "Refine", "Create"];
+
+/** Whether a tool can return several variations in one run. */
+export function supportsVariations(tool: ToolDef): boolean {
+  return tool.model === "edit" || tool.model === "textToImage";
+}
+
+/** The includes ticked by default. */
+export function defaultIncludes(tool: ToolDef): string[] {
+  return (tool.includes ?? []).filter((i) => i.default).map((i) => i.id);
+}
 
 export function getTool(id: string): ToolDef | undefined {
   return TOOLS.find((t) => t.id === id);
@@ -257,6 +341,8 @@ export interface PromptInput {
   style?: string;
   options?: Record<string, string>;
   notes?: string;
+  /** Ids of ticked includes. */
+  includes?: string[];
 }
 
 export interface ImageSlots {
@@ -407,6 +493,9 @@ export function buildPrompt(tool: ToolDef, input: PromptInput, slots: ImageSlots
       `Match the materials, colour palette and mood of image ${slots.referenceIndex}, without copying its layout.`,
     );
   }
+  for (const inc of tool.includes ?? []) {
+    if (input.includes?.includes(inc.id)) parts.push(inc.prompt);
+  }
   if (notes && tool.id !== "text-to-image") {
     parts.push(tool.id === "image-edit" ? `Change: ${notes}.` : `Extra direction: ${notes}.`);
   }
@@ -421,7 +510,17 @@ export function modelFor(tool: ToolDef, quality: Quality): ModelKey {
 }
 
 /** Rough list-price estimate in USD for one run (fal.ai list prices, Dec 2026). */
-export function estimateCostUsd(tool: ToolDef, quality: Quality, resolution: Resolution, options: Record<string, string> = {}): number {
+export function estimateCostUsd(
+  tool: ToolDef,
+  quality: Quality,
+  resolution: Resolution,
+  options: Record<string, string> = {},
+  count = 1,
+): number {
+  return unitCost(tool, quality, resolution, options) * (supportsVariations(tool) ? count : 1);
+}
+
+function unitCost(tool: ToolDef, quality: Quality, resolution: Resolution, options: Record<string, string>): number {
   const model = modelFor(tool, quality);
   const resMult = resolution === "4K" ? 2 : resolution === "2K" ? 1.5 : 1;
   switch (model) {
