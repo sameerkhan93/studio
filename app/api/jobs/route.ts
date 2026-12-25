@@ -55,6 +55,7 @@ export async function POST(req: Request) {
     images,
     resolution: body.resolution,
     options: body.options,
+    count: body.variations,
   });
 
   if (state.status === "FAILED") {

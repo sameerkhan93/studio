@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPrompt, estimateCostUsd, getTool, modelFor, optionValue, TOOLS } from "@/lib/tools";
+import { buildPrompt, defaultIncludes, estimateCostUsd, getTool, modelFor, optionValue, TOOLS } from "@/lib/tools";
 
 describe("tool catalogue", () => {
   it("has unique ids and a prompt for every tool", () => {
@@ -43,7 +43,21 @@ describe("tool catalogue", () => {
     expect(modelFor(getTool("upscale")!, "final")).toBe("upscale");
   });
 
+  it("adds ticked includes to the prompt, and only known ones", () => {
+    const tool = getTool("exterior-render")!;
+    const p = buildPrompt(tool, { includes: ["people", "made-up"] });
+    expect(p).toContain("naturally posed people");
+    expect(p).not.toContain("made-up");
+    expect(defaultIncludes(tool)).toEqual(["landscaping"]);
+  });
+
+  it("gives every tool highlights for the empty canvas", () => {
+    for (const t of TOOLS) expect(t.highlights?.length ?? 0).toBeGreaterThan(1);
+  });
+
   it("estimates costs from list prices", () => {
+    expect(estimateCostUsd(getTool("exterior-render")!, "draft", "1K", {}, 3)).toBeCloseTo(0.24);
+    expect(estimateCostUsd(getTool("upscale")!, "draft", "1K", {}, 3)).toBeCloseTo(0.24);
     expect(estimateCostUsd(getTool("exterior-render")!, "draft", "1K")).toBeCloseTo(0.08);
     expect(estimateCostUsd(getTool("exterior-render")!, "final", "4K")).toBeCloseTo(0.3);
     expect(estimateCostUsd(getTool("image-to-video")!, "draft", "1K", { duration: "10 seconds" })).toBeCloseTo(0.7);

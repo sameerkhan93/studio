@@ -13,8 +13,21 @@ a staged room or a short video.
 | Refine | Edit part of an image (paint a mask), Upscale 2x/4x | Same / Clarity Upscaler |
 | Create | Render to video (5 or 10 s), Concept from text | Kling 2.5 Turbo Pro / Nano Banana 2 |
 
-Every render tool keeps the input's geometry and camera, takes an optional style reference image,
-and shows a before/after slider. Results can be fed into the next tool ("Use as new input").
+## The workspace
+
+Every tool opens in the same three-part workspace:
+
+- **Side menu:** all tools by group, Home and My results. It collapses to icons.
+- **Canvas:** drop an image anywhere on it. Zoom with the wheel or the toolbar, drag to pan, fit to
+  screen. Tools that edit part of an image get a brush and eraser to paint the area to change.
+  When a result is selected, a draggable before/after slider sits over it.
+- **Settings panel:** source image, the changes you want, Look (style and options), Match a look
+  (reference image), Include toggles (landscaping, people, cars, lights on and so on), and Output
+  (1 to 4 variations, draft or final quality, 1K to 4K). The Generate button shows the cost.
+- **Versions strip:** the original and every variation from every run in this session. Click one to
+  show it on the canvas, download it, or use it as the new input for the next run.
+
+Results are also kept in the browser under My results.
 
 ## Run it
 
@@ -27,7 +40,8 @@ npm run dev                  # http://localhost:3000
 With no `FAL_KEY` the app runs in **demo mode**: every tool returns an instant placeholder and no
 paid model is called. Add a fal.ai key to `.env.local` (or your host's environment) for real output.
 
-Checks: `npm run ci` runs the type check, unit tests and a production build.
+Checks: `npm run ci` runs the type check, the tests (catalogue, providers and the workspace UI in
+jsdom) and a production build.
 
 ## Environment
 
@@ -59,8 +73,9 @@ browser (Next.js page)
 - `lib/tools.ts`: tool catalogue, prompt builders and cost estimates (shared, unit-tested).
 - `lib/server/providers.ts`: mock and fal.ai providers. The job id encodes the model key, so the
   browser can never point the server at an arbitrary endpoint.
-- `components/ToolStudio.tsx`: the tool screen (upload, mask painting, styles, options, polling,
-  before/after, history kept in the browser).
+- `components/workspace/`: the workspace. `Workspace.tsx` holds the state and polling, `Canvas.tsx`
+  the zoomable stage, mask painting and compare slider, `SettingsPanel.tsx` the right panel.
+- `components/Sidebar.tsx`: the side menu.
 - Masked edits: the painted area is sent as a second image tinted red and the prompt says to change
   only that area (Nano Banana takes no separate mask input).
 

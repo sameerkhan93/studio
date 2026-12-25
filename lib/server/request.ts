@@ -14,6 +14,8 @@ export const generateSchema = z.object({
   style: z.string().max(60).optional(),
   options: z.record(z.string().max(40), z.string().max(60)).default({}),
   notes: z.string().max(2000).optional(),
+  includes: z.array(z.string().max(40)).max(12).default([]),
+  variations: z.number().int().min(1).max(4).default(1),
   quality: z.enum(["draft", "final"]).default("draft"),
   resolution: z.enum(["1K", "2K", "4K"]).default("1K"),
 });
