@@ -183,23 +183,23 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
 
   const empty = (
     <div className="max-w-md text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-300">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-accent-ink">
         <Icon name={tool.id} className="h-7 w-7" />
       </div>
-      <h2 className="text-xl font-semibold text-stone-100">{tool.name}</h2>
-      <p className="mt-1 text-sm text-stone-400">{tool.blurb}</p>
+      <h2 className="text-xl font-semibold text-ink">{tool.name}</h2>
+      <p className="mt-1 text-sm text-muted">{tool.blurb}</p>
       {tool.highlights && (
-        <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left text-sm text-stone-300">
+        <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left text-sm text-ink-2">
           {tool.highlights.map((h) => (
             <li key={h} className="flex gap-2">
-              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
               {h}
             </li>
           ))}
         </ul>
       )}
       {tool.input ? (
-        <label className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-stone-950 hover:bg-amber-300">
+        <label className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
           <Icon name="upload" />
           Upload {tool.input.label.toLowerCase()}
           <input
@@ -214,30 +214,30 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
           />
         </label>
       ) : (
-        <p className="mt-6 text-sm text-amber-300">Describe your concept in the settings panel, then generate.</p>
+        <p className="mt-6 text-sm text-accent-ink">Describe your concept in the settings panel, then generate.</p>
       )}
-      {tool.input && <p className="mt-2 text-xs text-stone-500">or drop it anywhere on the canvas: {tool.input.hint.toLowerCase()}</p>}
+      {tool.input && <p className="mt-2 text-xs text-subtle">or drop it anywhere on the canvas: {tool.input.hint.toLowerCase()}</p>}
     </div>
   );
 
-  const toolbarBtn = "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-stone-300 hover:bg-stone-800 hover:text-stone-100 disabled:opacity-40 disabled:hover:bg-transparent";
-  const activeBtn = "bg-amber-400/15 text-amber-200";
+  const toolbarBtn = "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink disabled:opacity-40 disabled:hover:bg-transparent";
+  const activeBtn = "bg-accent/15 text-accent-ink";
 
   return (
     <div className="flex h-full flex-col md:flex-row">
       <section className="flex min-h-[60vh] min-w-0 flex-1 flex-col md:min-h-0">
         {/* Top bar */}
-        <div className="flex flex-wrap items-center gap-3 border-b border-stone-800 px-4 py-2.5 pl-20 md:pl-4">
-          <h1 className="text-sm font-semibold text-stone-100">{tool.name}</h1>
+        <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-2.5 pl-20 md:pl-4">
+          <h1 className="text-sm font-semibold text-ink">{tool.name}</h1>
           <ol className="hidden items-center gap-1 text-xs lg:flex" aria-label="Steps">
             {steps.map((s, i) => (
               <li
                 key={s.label}
                 className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 ${
-                  i === activeStep ? "bg-stone-800 text-stone-100" : s.done ? "text-amber-300" : "text-stone-500"
+                  i === activeStep ? "bg-surface-2 text-ink" : s.done ? "text-accent-ink" : "text-subtle"
                 }`}
               >
-                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${s.done ? "bg-amber-400 text-stone-950" : "border border-stone-600"}`}>
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${s.done ? "bg-accent text-on-accent" : "border border-line-strong"}`}>
                   {s.done ? "✓" : i + 1}
                 </span>
                 {s.label}
@@ -259,24 +259,24 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
                 <button type="button" className={toolbarBtn} onClick={() => canvas.current?.clearMask()}>
                   <Icon name="trash" /> Clear
                 </button>
-                <span className="mx-1 h-5 w-px bg-stone-800" />
+                <span className="mx-1 h-5 w-px bg-surface-2" />
               </>
             )}
             <button type="button" className={`${toolbarBtn} ${compare ? activeBtn : ""}`} disabled={!selectedOutput || !source || selectedOutput.kind !== "image"} onClick={() => setCompare((c) => !c)} aria-pressed={compare}>
               <Icon name="compare" /> Compare
             </button>
-            <span className="mx-1 h-5 w-px bg-stone-800" />
+            <span className="mx-1 h-5 w-px bg-surface-2" />
             <button type="button" className={toolbarBtn} disabled={!display} onClick={() => canvas.current?.zoomBy(1 / 1.25)} aria-label="Zoom out">
               <Icon name="zoom-out" />
             </button>
-            <span className="w-11 text-center text-xs tabular-nums text-stone-400">{Math.round(zoom * 100)}%</span>
+            <span className="w-11 text-center text-xs tabular-nums text-muted">{Math.round(zoom * 100)}%</span>
             <button type="button" className={toolbarBtn} disabled={!display} onClick={() => canvas.current?.zoomBy(1.25)} aria-label="Zoom in">
               <Icon name="zoom-in" />
             </button>
             <button type="button" className={toolbarBtn} disabled={!display} onClick={() => canvas.current?.fit()} aria-label="Fit to screen">
               <Icon name="fit" />
             </button>
-            <span className="mx-1 h-5 w-px bg-stone-800" />
+            <span className="mx-1 h-5 w-px bg-surface-2" />
             <button type="button" className={toolbarBtn} disabled={!selectedOutput || selectedOutput.kind !== "image"} onClick={setOutputAsSource}>
               <Icon name="reuse" /> Use as input
             </button>
@@ -307,23 +307,23 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
             empty={empty}
             busy={
               busy ? (
-                <div className="flex flex-col items-center gap-3 text-stone-300">
-                  <div className="h-10 w-10 animate-spin rounded-full border-2 border-stone-600 border-t-amber-400" />
+                <div className="flex flex-col items-center gap-3 text-ink-2">
+                  <div className="h-10 w-10 animate-spin rounded-full border-2 border-line-strong border-t-accent" />
                   <span className="text-sm">{phase}…</span>
                 </div>
               ) : undefined
             }
           />
           {error && (
-            <div role="alert" className="absolute left-1/2 top-4 z-20 flex max-w-lg -translate-x-1/2 items-start gap-3 rounded-xl border border-red-500/40 bg-stone-950/95 px-4 py-2.5 text-sm text-red-300 shadow-xl">
+            <div role="alert" className="absolute left-1/2 top-4 z-20 flex max-w-lg -translate-x-1/2 items-start gap-3 rounded-xl border border-red-500/40 bg-bg/95 px-4 py-2.5 text-sm text-red-600 dark:text-red-300 shadow-xl">
               <span className="flex-1">{error}</span>
-              <button type="button" onClick={() => setError(null)} className="text-stone-400 hover:text-stone-200" aria-label="Dismiss">
+              <button type="button" onClick={() => setError(null)} className="text-muted hover:text-ink" aria-label="Dismiss">
                 ×
               </button>
             </div>
           )}
           {selectedOutput?.note && (
-            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-stone-900/90 px-3 py-1 text-xs text-amber-300/90">
+            <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-surface/90 px-3 py-1 text-xs text-accent-ink">
               {selectedOutput.note}
             </div>
           )}
@@ -331,7 +331,7 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
 
         {/* Filmstrip */}
         {(source || runs.length > 0) && (
-          <div className="border-t border-stone-800 px-3 py-2.5">
+          <div className="border-t border-line px-3 py-2.5">
             <div className="flex gap-3 overflow-x-auto pb-1" role="listbox" aria-label="Versions">
               {source && (
                 <Thumb
@@ -343,7 +343,7 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
                 />
               )}
               {runs.map((run, ri) => (
-                <div key={run.id} className="flex shrink-0 gap-1.5 border-l border-stone-800 pl-3">
+                <div key={run.id} className="flex shrink-0 gap-1.5 border-l border-line pl-3">
                   {run.outputs.map((o, i) => (
                     <Thumb
                       key={i}
@@ -361,7 +361,7 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
         )}
       </section>
 
-      <div className="border-t border-stone-800 md:w-[340px] md:shrink-0 md:border-l md:border-t-0">
+      <div className="border-t border-line md:w-[340px] md:shrink-0 md:border-l md:border-t-0">
         <SettingsPanel
           tool={tool}
           settings={settings}
@@ -407,7 +407,7 @@ function Thumb({ label, url, kind, selected, onClick }: { label: string; url: st
       title={label}
       className={`group w-24 shrink-0 text-left ${selected ? "" : "opacity-80 hover:opacity-100"}`}
     >
-      <div className={`overflow-hidden rounded-lg border-2 ${selected ? "border-amber-400" : "border-stone-800"}`}>
+      <div className={`overflow-hidden rounded-lg border-2 ${selected ? "border-accent" : "border-line"}`}>
         {kind === "video" ? (
           <video src={url} muted className="aspect-[4/3] w-full object-cover" />
         ) : (
@@ -415,7 +415,7 @@ function Thumb({ label, url, kind, selected, onClick }: { label: string; url: st
           <img src={url} alt={label} className="aspect-[4/3] w-full object-cover" />
         )}
       </div>
-      <div className="mt-1 truncate text-[11px] text-stone-400">{label}</div>
+      <div className="mt-1 truncate text-[11px] text-muted">{label}</div>
     </button>
   );
 }

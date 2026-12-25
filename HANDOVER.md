@@ -1,9 +1,10 @@
 # Handover (updated 2026-12-25)
 
-Status: v0.2 workspace. 13 tools in a side menu + canvas + settings panel layout, demo mode by default.
+Status: v0.3 landing page, light and dark themes, plus the v0.2 workspace. 13 tools in a side menu + canvas + settings panel layout, demo mode by default.
 
 Verified here:
-- `npm run typecheck`, `npm test` (19 tests, including the workspace UI in jsdom) and `npm run build` pass.
+- `npm run typecheck`, `npm test` (24 tests: catalogue, providers, workspace UI, landing page and theme switch in jsdom) and `npm run build` pass.
+- Scroll-driven motion (ScrollTrigger pinning) can only be checked in a real browser; jsdom has no layout.
 - Workspace UI tests cover: empty canvas intro, upload, 3 variations, picking a variation, compare
   slider, the paint-first rule for edits, text-to-image with no upload, and server errors.
 - All 13 tools return results through the API in demo mode; missing image, missing mask, missing
