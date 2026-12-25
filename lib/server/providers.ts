@@ -1,4 +1,5 @@
 import { fal } from "@fal-ai/client";
+import { DEMO_SAMPLES, PHOTOS, photoSrc } from "@/lib/photos";
 import type { ModelKey } from "@/lib/tools";
 
 export type JobStatus = "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
@@ -28,6 +29,8 @@ export interface GenerateRequest {
   options: Record<string, string>;
   /** Variations to return (1 to 4); only image-edit and text-to-image models honour it. */
   count?: number;
+  /** The tool that asked; mock mode uses it to pick matching sample photos. */
+  toolId?: string;
 }
 
 export interface Provider {
@@ -119,6 +122,21 @@ export const mockProvider: Provider = {
   name: "mock",
   async submit(req) {
     const count = req.model === "edit" || req.model === "editPro" || req.model === "textToImage" ? clampCount(req.count) : 1;
+    const samples = req.toolId ? DEMO_SAMPLES[req.toolId] : undefined;
+    if (samples?.length) {
+      return {
+        jobId: "mock",
+        status: "COMPLETED",
+        outputs: Array.from({ length: count }, (_, i) => {
+          const p = PHOTOS[samples[i % samples.length]];
+          const note =
+            req.model === "video"
+              ? `Demo sample: a still photo by ${p.photographer} on Unsplash, not made from your image. With a fal.ai key this tool returns an MP4.`
+              : `Demo sample: a photo by ${p.photographer} on Unsplash, not made from your image. Nothing was spent. Add a fal.ai key for real renders.`;
+          return { kind: "image" as const, url: photoSrc(p, 1600), mock: true, note };
+        }),
+      };
+    }
     const note =
       req.model === "video"
         ? "Demo mode shows a still. With a fal.ai key this tool returns an MP4."

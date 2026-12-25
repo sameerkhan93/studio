@@ -6,6 +6,9 @@ import { Canvas, type CanvasHandle, type CanvasMode } from "@/components/workspa
 import { SettingsPanel, type Settings } from "@/components/workspace/SettingsPanel";
 import { addHistory } from "@/lib/history";
 import { compositeMarked, fileToDataUrl, normaliseImage, urlToDataUrl } from "@/lib/image-client";
+import { Photo } from "@/components/Photo";
+import { GROUP_STYLE } from "@/lib/groups";
+import { PHOTOS, photoSrc, TOOL_PHOTO, TRY_SAMPLE } from "@/lib/photos";
 import { defaultIncludes, estimateCostUsd, getTool, supportsVariations } from "@/lib/tools";
 
 interface Output {
@@ -181,47 +184,83 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
   ];
   const activeStep = steps.findIndex((s) => !s.done);
 
+  async function trySample() {
+    const key = TRY_SAMPLE[tool.id];
+    if (!key) return;
+    setError(null);
+    setPhase("Loading sample photo");
+    setBusy(true);
+    try {
+      const url = await normaliseImage(await urlToDataUrl(photoSrc(PHOTOS[key], 1600)));
+      setSource(url);
+      setSelection({ kind: "source" });
+    } catch {
+      setError("Couldn't load the sample photo. Check your connection, or upload your own image.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const group = GROUP_STYLE[tool.group];
+  const sampleKey = TRY_SAMPLE[tool.id];
   const empty = (
-    <div className="max-w-md text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10 text-accent-ink">
-        <Icon name={tool.id} className="h-7 w-7" />
+    <div className="w-full max-w-lg overflow-hidden rounded-[28px] border border-line bg-surface text-center shadow-lift">
+      <div className="relative aspect-[16/8] overflow-hidden">
+        <Photo photo={TOOL_PHOTO[tool.id]} width={1200} sizes="512px" className="h-full w-full object-cover" alt="" />
+        <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/10 to-transparent" />
+        <span className="absolute left-4 top-4 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: `var(${group.color})` }}>
+          {tool.group}
+        </span>
       </div>
-      <h2 className="text-xl font-semibold text-ink">{tool.name}</h2>
-      <p className="mt-1 text-sm text-muted">{tool.blurb}</p>
-      {tool.highlights && (
-        <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left text-sm text-ink-2">
-          {tool.highlights.map((h) => (
-            <li key={h} className="flex gap-2">
-              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-              {h}
-            </li>
-          ))}
-        </ul>
-      )}
-      {tool.input ? (
-        <label className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-hover">
-          <Icon name="upload" />
-          Upload {tool.input.label.toLowerCase()}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) takeFile(f, "source");
-              e.target.value = "";
-            }}
-          />
-        </label>
-      ) : (
-        <p className="mt-6 text-sm text-accent-ink">Describe your concept in the settings panel, then generate.</p>
-      )}
-      {tool.input && <p className="mt-2 text-xs text-subtle">or drop it anywhere on the canvas: {tool.input.hint.toLowerCase()}</p>}
+      <div className="-mt-10 px-7 pb-7">
+        <div className="relative mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-surface shadow-soft" style={{ color: `var(${group.color})` }}>
+          <Icon name={tool.id} className="h-7 w-7" />
+        </div>
+        <h2 className="font-display text-3xl font-light text-ink">{tool.name}</h2>
+        <p className="mt-1 text-sm text-muted">{tool.blurb}</p>
+        {tool.highlights && (
+          <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left text-sm text-ink-2">
+            {tool.highlights.map((h) => (
+              <li key={h} className="flex gap-2">
+                <span className="mt-0.5 shrink-0" style={{ color: `var(${group.color})` }}><Icon name="check" className="h-4 w-4" /></span>
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+        {tool.input ? (
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <label className="btn-grad inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold">
+              <Icon name="upload" />
+              Upload {tool.input.label.toLowerCase()}
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) takeFile(f, "source");
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {sampleKey && (
+              <button type="button" onClick={trySample} className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-bg px-5 py-2.5 text-sm font-medium text-ink transition hover:border-ink-2">
+                <Icon name="gallery" className="h-4 w-4" />
+                Try a sample photo
+              </button>
+            )}
+          </div>
+        ) : (
+          <p className="mt-6 text-sm text-accent-ink">Describe your concept in the settings panel, then generate.</p>
+        )}
+        {tool.input && <p className="mt-3 text-xs text-subtle">or drop it anywhere on the canvas: {tool.input.hint.toLowerCase()}</p>}
+      </div>
     </div>
   );
 
   const toolbarBtn = "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink disabled:opacity-40 disabled:hover:bg-transparent";
-  const activeBtn = "bg-accent/15 text-accent-ink";
+  const activeBtn = "bg-ink text-bg hover:bg-ink hover:text-bg";
 
   return (
     <div className="flex h-full flex-col md:flex-row">
@@ -237,7 +276,7 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
                   i === activeStep ? "bg-surface-2 text-ink" : s.done ? "text-accent-ink" : "text-subtle"
                 }`}
               >
-                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${s.done ? "bg-accent text-on-accent" : "border border-line-strong"}`}>
+                <span className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${s.done ? "bg-grad text-white" : "border border-line-strong"}`}>
                   {s.done ? "✓" : i + 1}
                 </span>
                 {s.label}
@@ -283,7 +322,7 @@ export function Workspace({ toolId, accessCodeRequired }: { toolId: string; acce
             <a
               className={`${toolbarBtn} ${!selectedOutput ? "pointer-events-none opacity-40" : ""}`}
               href={selectedOutput?.url ?? "#"}
-              download={`morphe-${tool.id}.${selectedOutput?.kind === "video" ? "mp4" : selectedOutput?.mock ? "svg" : "jpg"}`}
+              download={`morphe-${tool.id}.${selectedOutput?.kind === "video" ? "mp4" : selectedOutput?.url.startsWith("data:image/svg") ? "svg" : "jpg"}`}
               target="_blank"
               rel="noreferrer"
               aria-disabled={!selectedOutput}

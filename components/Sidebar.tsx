@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { GROUP_STYLE } from "@/lib/groups";
 import { GROUPS, TOOLS } from "@/lib/tools";
 
 const COLLAPSE_KEY = "morphe-studio-sidebar";
@@ -41,7 +42,7 @@ export function Sidebar({ mode }: { mode: "mock" | "fal" }) {
       href={href}
       title={collapsed ? label : undefined}
       className={`flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition ${
-        active ? "bg-accent/15 text-accent-ink" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
+        active ? "bg-ink text-bg shadow-soft" : "text-ink-2 hover:bg-surface-2 hover:text-ink"
       } ${collapsed ? "justify-center" : ""}`}
     >
       <Icon name={icon} className="h-4 w-4 shrink-0" />
@@ -61,14 +62,17 @@ export function Sidebar({ mode }: { mode: "mock" | "fal" }) {
       {mobileOpen && <div className="fixed inset-0 z-40 bg-black/60 md:hidden" onClick={() => setMobileOpen(false)} />}
       <nav
         aria-label="Tools"
-        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-bg transition-all md:static md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-line bg-surface transition-all md:static md:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         } ${collapsed ? "w-16" : "w-64"}`}
       >
         <div className={`flex items-center border-b border-line px-3 py-3.5 ${collapsed ? "justify-center" : "justify-between"}`}>
           {!collapsed && (
-            <Link href="/" className="text-base font-semibold tracking-tight">
-              Morphe <span className="text-accent">Studio</span>
+            <Link href="/" className="flex items-center gap-2 font-display text-lg">
+              <span className="flex h-7 w-7 items-center justify-center rounded-[9px] bg-grad text-white" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round"><path d="M4 20V9l8-5 8 5v11" /><path d="M9 20v-6h6v6" /></svg>
+              </span>
+              Morphe <span className="-ml-1 italic text-muted">Studio</span>
             </Link>
           )}
           <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? "Expand menu" : "Collapse menu"} className="rounded-md p-1 text-muted hover:bg-surface-2 hover:text-ink">
@@ -89,7 +93,10 @@ export function Sidebar({ mode }: { mode: "mock" | "fal" }) {
                   onClick={() => setOpen((o) => ({ ...o, [g]: !o[g] }))}
                   className="mb-1 flex w-full items-center justify-between px-2.5 text-[11px] font-semibold uppercase tracking-wider text-subtle hover:text-ink-2"
                 >
-                  {g}
+                  <span className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: `var(${GROUP_STYLE[g].color})` }} />
+                    {g}
+                  </span>
                   <Icon name="chevron" className={`h-3 w-3 transition ${open[g] ? "rotate-90" : ""}`} />
                 </button>
               ) : (
@@ -108,7 +115,7 @@ export function Sidebar({ mode }: { mode: "mock" | "fal" }) {
           <div className="border-t border-line px-4 py-3 text-xs text-subtle">
             {mode === "mock" ? (
               <span>
-                <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-accent" />
+                <span className="mr-1.5 inline-block h-2 w-2 rounded-full bg-amber" />
                 Demo mode, nothing is spent
               </span>
             ) : (
@@ -119,13 +126,13 @@ export function Sidebar({ mode }: { mode: "mock" | "fal" }) {
             )}
             <div className="mt-3 flex items-center justify-between">
               <span>by MorpheLabs</span>
-              <ThemeToggle />
+              <ThemeToggle compact />
             </div>
           </div>
         )}
         {collapsed && (
           <div className="flex justify-center border-t border-line py-3">
-            <ThemeToggle className="scale-90" />
+            <ThemeToggle compact className="scale-90" />
           </div>
         )}
       </nav>

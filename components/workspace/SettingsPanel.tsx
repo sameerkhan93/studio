@@ -273,7 +273,7 @@ export function SettingsPanel(p: Props) {
           type="button"
           onClick={p.onGenerate}
           disabled={p.busy || !p.canGenerate}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="btn-grad flex w-full items-center justify-center gap-2 rounded-full px-4 py-3.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
         >
           <Icon name="sparkle" />
           {p.busy ? `${p.phase}…` : tool.output === "video" ? "Make video" : "Generate"}

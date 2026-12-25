@@ -1,47 +1,76 @@
 @import "tailwindcss";
 
-/* Morphe Studio palette: warm concrete, ink and copper. */
+/* Morphe Studio palette: gallery ivory, deep ink and a vivid violet-to-coral
+   spectrum, with teal and amber for status and tool groups. Light is the default. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f4f1ea;
-  --surface: #fbf9f5;
-  --surface-2: #ece7dd;
-  --line: #e2dccf;
-  --line-strong: #cfc6b4;
-  --ink: #1c1a17;
-  --ink-2: #3d3932;
-  --muted: #6e675b;
-  --subtle: #958c7d;
-  --accent: #b8562b;
-  --accent-hover: #a24a23;
-  --accent-ink: #9a4520;
-  --on-accent: #fffaf5;
-  --sage: #6f8a7a;
-  --canvas: #e9e4da;
-  --canvas-dot: #d3cbbb;
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-2: #f0ede6;
+  --line: #e7e2d8;
+  --line-strong: #d5cec0;
+  --ink: #12131a;
+  --ink-2: #33364a;
+  --muted: #61667a;
+  --subtle: #9095a6;
+  --accent: #5a45f5;
+  --accent-hover: #4a35e6;
+  --accent-ink: #4a35d9;
+  --on-accent: #ffffff;
+  --sage: #138f7f;
+  --violet: #5a45f5;
+  --coral: #f2603f;
+  --teal: #0f9b8a;
+  --amber: #e89a12;
+  --pink: #d9478a;
+  --sky: #2f7cf6;
+  --tint-violet: #eeebff;
+  --tint-coral: #ffece6;
+  --tint-teal: #e2f6f2;
+  --tint-amber: #fdf3dc;
+  --canvas: #ece8df;
+  --canvas-dot: #d6cfc0;
+  --elev-1: 0 1px 2px rgb(18 19 26 / 0.04), 0 8px 24px -8px rgb(18 19 26 / 0.12);
+  --elev-2: 0 2px 6px rgb(18 19 26 / 0.05), 0 30px 60px -20px rgb(40 30 120 / 0.25);
+  --grad: linear-gradient(115deg, #5a45f5 0%, #a64df0 45%, #f2603f 100%);
+  --grad-soft: linear-gradient(135deg, #eeebff 0%, #fbeaf6 50%, #ffece6 100%);
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f1012;
-  --surface: #17181b;
-  --surface-2: #212226;
-  --line: #26282c;
-  --line-strong: #34363b;
-  --ink: #f1ede6;
-  --ink-2: #d5d0c6;
-  --muted: #9b958a;
-  --subtle: #6d685f;
-  --accent: #e07a48;
-  --accent-hover: #ea8b5c;
-  --accent-ink: #f0a47c;
-  --on-accent: #1a0f09;
-  --sage: #93ad9e;
-  --canvas: #0b0c0d;
-  --canvas-dot: #24262a;
+  --bg: #0b0c14;
+  --surface: #13141f;
+  --surface-2: #1b1d2c;
+  --line: #23263a;
+  --line-strong: #323650;
+  --ink: #f4f3fb;
+  --ink-2: #d4d4e6;
+  --muted: #9da1ba;
+  --subtle: #6c7090;
+  --accent: #8d7dff;
+  --accent-hover: #a194ff;
+  --accent-ink: #b3a9ff;
+  --on-accent: #0b0b1a;
+  --sage: #36d3bd;
+  --violet: #8d7dff;
+  --coral: #ff8466;
+  --teal: #36d3bd;
+  --amber: #ffc14d;
+  --pink: #ff74b1;
+  --sky: #6aa6ff;
+  --tint-violet: #1f1c3d;
+  --tint-coral: #3a1f1c;
+  --tint-teal: #12302e;
+  --tint-amber: #33280f;
+  --canvas: #08090f;
+  --canvas-dot: #23263a;
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
+  --elev-2: 0 2px 6px rgb(0 0 0 / 0.3), 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  --grad: linear-gradient(115deg, #8d7dff 0%, #c27dff 45%, #ff8466 100%);
+  --grad-soft: linear-gradient(135deg, #1f1c3d 0%, #2b1a33 50%, #3a1f1c 100%);
 }
 
 @theme inline {
@@ -59,14 +88,91 @@
   --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
   --color-sage: var(--sage);
-  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --color-violet: var(--violet);
+  --color-coral: var(--coral);
+  --color-teal: var(--teal);
+  --color-amber: var(--amber);
+  --color-pink: var(--pink);
+  --color-sky: var(--sky);
+  --color-tint-violet: var(--tint-violet);
+  --color-tint-coral: var(--tint-coral);
+  --color-tint-teal: var(--tint-teal);
+  --color-tint-amber: var(--tint-amber);
+  --font-display: "Fraunces Variable", "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --shadow-soft: var(--elev-1);
+  --shadow-lift: var(--elev-2);
 }
 
 html,
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+.font-display {
+  font-variation-settings: "opsz" 144, "SOFT" 50, "WONK" 0;
+  letter-spacing: -0.02em;
+}
+
+/* Brand gradient helpers */
+.text-grad {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.bg-grad {
+  background: var(--grad);
+}
+.bg-grad-soft {
+  background: var(--grad-soft);
+}
+.btn-grad {
+  background: var(--grad);
+  background-size: 160% 100%;
+  background-position: 0% 50%;
+  color: #fff;
+  transition: background-position 0.6s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.3s, transform 0.3s;
+  box-shadow: 0 10px 30px -10px rgb(90 69 245 / 0.55);
+}
+.btn-grad:hover {
+  background-position: 100% 50%;
+  box-shadow: 0 14px 36px -10px rgb(242 96 63 / 0.55);
+}
+
+/* Fine film grain over photos for a printed feel */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Pencil-sketch look for a photo: used to stand in for an input drawing. */
+.as-sketch {
+  filter: url(#morphe-pencil);
+}
+
+/* White clay-model look for a photo: stands in for a 3D model viewport. */
+.as-clay {
+  filter: grayscale(1) brightness(1.2) contrast(0.8) sepia(0.06);
+}
+
+/* Theme switch: circular reveal from the switch (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
 }
 
 .canvas-dots {

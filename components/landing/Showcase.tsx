@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BuildingArt, PlanArt, RoomArt } from "@/components/landing/Art";
+import { PlanArt } from "@/components/landing/Art";
+import { Photo } from "@/components/Photo";
 import { prefersReducedMotion, registerGsap } from "@/components/landing/motion";
 import { SplitReveal } from "@/components/landing/Text";
 
+const img = "absolute inset-0 h-full w-full object-cover";
 const SLIDES = [
-  { id: "sketch-to-render", name: "Sketch to render", line: "Lines in, light out. Your proportions stay exactly as drawn.", before: <BuildingArt mode="sketch" className="h-full w-full text-ink/70" />, after: <BuildingArt mode="render" className="h-full w-full" /> },
-  { id: "virtual-staging", name: "Virtual staging", line: "Empty rooms furnished at real scale, with shadows that sit on the floor.", before: <RoomArt mode="sketch" className="h-full w-full" />, after: <RoomArt mode="render" className="h-full w-full" /> },
-  { id: "floor-plan-render", name: "Floor plan render", line: "Line plans become coloured, furnished presentation plans.", before: <PlanArt mode="sketch" className="h-full w-full" />, after: <PlanArt mode="render" className="h-full w-full" /> },
-  { id: "day-to-dusk", name: "Day to dusk", line: "The twilight hero shot, without waiting for twilight.", before: <BuildingArt mode="render" className="h-full w-full" />, after: <BuildingArt mode="dusk" className="h-full w-full" /> },
+  { id: "sketch-to-render", name: "Sketch to render", line: "Lines in, light out. Your proportions stay exactly as drawn.", before: <Photo photo="twoStorey" width={1600} sketch className={img} alt="" />, after: <Photo photo="twoStorey" width={1600} className={img} /> },
+  { id: "model-to-render", name: "3D model to render", line: "A plain viewport screenshot becomes a photoreal view from the same camera.", before: <Photo photo="concrete" width={1600} className={`${img} as-clay`} alt="" />, after: <Photo photo="concrete" width={1600} className={img} /> },
+  { id: "interior-render", name: "Interior render", line: "From line drawing to a lived-in room, with real materials and daylight.", before: <Photo photo="livingNeutral" width={1600} sketch className={img} alt="" />, after: <Photo photo="livingNeutral" width={1600} className={img} /> },
+  { id: "floor-plan-render", name: "Floor plan render", line: "Line plans become coloured, furnished presentation plans.", before: <div className="flex h-full w-full items-center justify-center bg-surface p-8"><PlanArt mode="sketch" className="h-full w-full" /></div>, after: <div className="flex h-full w-full items-center justify-center bg-tint-teal p-8"><PlanArt mode="render" className="h-full w-full" /></div> },
 ];
 
 const AUTO_MS = 6000;
@@ -53,8 +55,8 @@ export function Showcase() {
       <div className="mx-auto max-w-7xl px-5 md:px-10">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Tools</p>
-            <SplitReveal as="h2" text="Before, after, and everything you'd pitch." className="mt-3 max-w-2xl font-display text-3xl leading-tight text-ink md:text-5xl" />
+            <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent"><span className="h-px w-8 bg-grad" />Tools</p>
+            <SplitReveal as="h2" text="Before, after, and everything you'd pitch." className="mt-4 max-w-2xl font-display text-4xl font-light leading-[1.05] text-ink md:text-6xl" />
           </div>
           <Link href="/studio" className="text-sm text-ink-2 underline-offset-4 hover:text-accent-ink hover:underline">
             See all 13 tools →
@@ -69,13 +71,13 @@ export function Showcase() {
                 type="button"
                 onClick={() => setActive(i)}
                 aria-current={i === active}
-                className={`group relative flex shrink-0 items-baseline gap-4 border-line py-4 pr-4 text-left transition lg:border-t ${i === active ? "text-ink" : "text-subtle hover:text-ink-2"}`}
+                className={`group relative flex shrink-0 items-baseline gap-4 rounded-full border border-line px-4 py-2.5 text-left transition lg:rounded-none lg:border-x-0 lg:border-b-0 lg:px-0 lg:py-5 ${i === active ? "bg-ink text-bg lg:bg-transparent lg:text-ink" : "text-subtle hover:text-ink-2"}`}
               >
                 <span className="font-mono text-xs">{String(i + 1).padStart(2, "0")}</span>
-                <span className="font-display text-lg md:text-xl">{sl.name}</span>
+                <span className="font-display text-lg md:text-2xl">{sl.name}</span>
                 {i === active && (
                   <span className="absolute bottom-0 left-0 hidden h-px w-full bg-line lg:block">
-                    <span key={`${active}-${paused}`} className="block h-full origin-left bg-accent" style={{ animation: paused ? "none" : `grow ${AUTO_MS}ms linear forwards` }} />
+                    <span key={`${active}-${paused}`} className="block h-full origin-left bg-grad" style={{ animation: paused ? "none" : `grow ${AUTO_MS}ms linear forwards` }} />
                   </span>
                 )}
               </button>
@@ -85,7 +87,7 @@ export function Showcase() {
           <div>
             <div
               ref={stage}
-              className="relative aspect-[16/10] cursor-ew-resize select-none overflow-hidden rounded-3xl border border-line bg-surface-2"
+              className="relative aspect-[16/10] cursor-ew-resize select-none overflow-hidden rounded-[28px] border border-line bg-surface-2 shadow-lift"
               onPointerDown={(e) => {
                 dragging.current = true;
                 (e.target as Element).setPointerCapture?.(e.pointerId);
@@ -105,16 +107,16 @@ export function Showcase() {
               <div className="pointer-events-none absolute inset-y-0 w-px bg-white shadow" style={{ left: `${split}%` }}>
                 <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-sm text-black shadow-lg">⇆</span>
               </div>
-              <span className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-xs text-white">Before</span>
-              <span className="absolute right-4 top-4 rounded-full bg-black/55 px-3 py-1 text-xs text-white">After</span>
+              <span className="absolute left-4 top-4 rounded-full bg-black/55 px-3 py-1 text-xs font-medium text-white backdrop-blur">Input</span>
+              <span className="absolute right-4 top-4 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-black backdrop-blur">Render</span>
             </div>
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
               <p className="max-w-lg text-muted">{s.line}</p>
-              <Link href={`/tools/${s.id}`} className="rounded-full border border-line-strong px-4 py-2 text-sm text-ink transition hover:border-accent hover:text-accent-ink">
+              <Link href={`/tools/${s.id}`} className="btn-grad rounded-full px-5 py-2.5 text-sm font-semibold">
                 Try {s.name.toLowerCase()} →
               </Link>
             </div>
-            <p className="mt-2 text-xs text-subtle">Illustrations for this page. In the studio you upload your own images.</p>
+            <p className="mt-3 text-xs text-subtle">Example only: the input side is the same Unsplash photo with a filter applied, to show how the comparison works. It is not output from Morphe Studio. In the studio you upload your own images.</p>
           </div>
         </div>
       </div>

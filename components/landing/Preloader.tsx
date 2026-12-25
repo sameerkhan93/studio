@@ -63,7 +63,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   if (!show) return null;
   const tag = "Draw it. See it. Win it.".split(" ");
   return (
-    <div ref={root} className="fixed inset-0 z-[100] bg-[#0d0d0e] text-[#f1ede6]" aria-label="Loading Morphe Studio" role="progressbar">
+    <div ref={root} className="fixed inset-0 z-[100] bg-[#12131a] text-[#f4f3fb]" aria-label="Loading Morphe Studio" role="progressbar">
       {/* Grid lines */}
       {[33.33, 66.66].map((x) => (
         <span key={x} data-gridline className="absolute inset-y-0 w-px origin-top bg-white/10" style={{ left: `${x}%` }} />
@@ -71,7 +71,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       {[22, 52, 58, 84].map((y) => (
         <span key={y} data-gridline className="absolute inset-x-0 h-px origin-left bg-white/10" style={{ top: `${y}%` }} />
       ))}
-      <div data-mark className="absolute inset-x-0 top-[8%] flex justify-center overflow-hidden font-display text-6xl tracking-[0.18em] md:text-8xl">
+      <div data-mark className="absolute inset-x-0 top-[8%] flex justify-center overflow-hidden font-display text-6xl font-light tracking-[0.18em] md:text-8xl">
         {"MORPHE".split("").map((c, i) => (
           <span key={i} className="inline-block">
             {c}
@@ -79,7 +79,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <div className="absolute left-1/3 right-1/3 top-[54.5%] h-1 bg-white/15">
-        <div data-bar className="h-full origin-left scale-x-0 bg-[#e07a48]" />
+        <div data-bar className="h-full origin-left scale-x-0" style={{ background: "linear-gradient(90deg,#8d7dff,#c27dff,#ff8466)" }} />
       </div>
       <div className="absolute inset-x-0 top-[60%] text-center font-mono text-xs text-white/50">
         <span data-count>00</span>%

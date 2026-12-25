@@ -48,6 +48,7 @@ describe("landing page", () => {
     for (const h of [
       /The detail stays yours/,
       /One project, start to finish/,
+      /Thirteen tools, four ways to work/,
       /Before, after, and everything/,
       /Four steps\. No render farm/,
       /Made for people who draw buildings/,
@@ -69,10 +70,10 @@ describe("landing page", () => {
     window.matchMedia = matchMediaStub(true) as unknown as typeof window.matchMedia;
     render(<Landing />);
     const nav = screen.getByRole("navigation", { name: "Showcase" });
-    const day = Array.from(nav.querySelectorAll("button")).find((b) => b.textContent?.includes("Day to dusk"))!;
+    const day = Array.from(nav.querySelectorAll("button")).find((b) => b.textContent?.includes("3D model to render"))!;
     fireEvent.click(day);
     expect(day.getAttribute("aria-current")).toBe("true");
-    expect(screen.getByRole("link", { name: /Try day to dusk/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Try 3d model to render/ })).toBeTruthy();
   });
 
   // jsdom has no layout, so ScrollTrigger can't run here; the loader alone uses a plain timeline.
@@ -91,19 +92,28 @@ describe("landing page", () => {
 
 describe("theme switch", () => {
   it("flips between dark and light and remembers the choice", () => {
+    window.matchMedia = matchMediaStub(false) as unknown as typeof window.matchMedia;
     render(<ThemeToggle />);
-    const btn = screen.getByRole("button", { name: /Switch to light theme/ });
-    fireEvent.click(btn);
+    const sw = screen.getByRole("switch", { name: /Switch to light theme/ });
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(sw);
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("morphe-theme")).toBe("light");
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark theme/ }));
+    expect(localStorage.getItem("morphe-theme-v2")).toBe("light");
+    fireEvent.click(screen.getByRole("switch", { name: /Switch to dark theme/ }));
     expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("morphe-theme-v2")).toBe("dark");
   });
 
-  it("boot script applies a saved theme before paint", () => {
-    window.matchMedia = matchMediaStub(false) as unknown as typeof window.matchMedia;
-    localStorage.setItem("morphe-theme", "light");
+  it("opens in light by default, even when the computer is set to dark", () => {
+    window.matchMedia = ((q: string) => ({ ...matchMediaStub(false)(q), matches: q.includes("dark") })) as unknown as typeof window.matchMedia;
+    localStorage.setItem("morphe-theme", "dark"); // a choice saved by an older version is ignored
     new Function(themeBootScript)();
     expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("boot script applies a saved dark choice before paint", () => {
+    localStorage.setItem("morphe-theme-v2", "dark");
+    new Function(themeBootScript)();
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });
