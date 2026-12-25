@@ -193,7 +193,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
     <div
       ref={viewport}
       data-testid="canvas"
-      className={`canvas-dots relative h-full w-full select-none overflow-hidden ${dragOver ? "ring-2 ring-inset ring-amber-400" : ""}`}
+      className={`canvas-dots relative h-full w-full select-none overflow-hidden ${dragOver ? "ring-2 ring-inset ring-accent" : ""}`}
       style={{ cursor }}
       onWheel={onWheel}
       onPointerDown={onPointerDown}
@@ -247,7 +247,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
                 <div data-split="1" className="mx-auto h-full w-0.5 bg-white shadow" />
                 <div
                   data-split="1"
-                  className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-stone-900/80 text-xs text-white"
+                  className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-surface/90 text-xs text-white"
                   style={{ transform: `translate(-50%, -50%) scale(${1 / view.z})` }}
                 >
                   ⇆
@@ -280,7 +280,7 @@ export const Canvas = forwardRef<CanvasHandle, Props>(function Canvas(
         </div>
       )}
 
-      {busy && <div className="absolute inset-0 flex items-center justify-center bg-stone-950/60 backdrop-blur-[2px]">{busy}</div>}
+      {busy && <div className="absolute inset-0 flex items-center justify-center bg-bg/60 backdrop-blur-[2px]">{busy}</div>}
     </div>
   );
 });

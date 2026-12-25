@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
-import { Sidebar } from "@/components/Sidebar";
-import { providerMode } from "@/lib/server/providers";
+import { themeBootScript } from "@/components/ThemeToggle";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Morphe Studio: AI renders for architects and real estate",
-  description: "Turn photos, sketches, plans and model screenshots into finished renders, staging and videos.",
+  title: "Morphe Studio: from sketch to client-ready render",
+  description:
+    "AI rendering studio for architects. Turn sketches, models, plans and site photos into presentation renders, staging and video in about a minute.",
 };
-
-export const dynamic = "force-dynamic";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="h-screen overflow-hidden antialiased">
-        <div className="flex h-full">
-          <Sidebar mode={providerMode()} />
-          <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
-        </div>
-      </body>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

@@ -13,9 +13,9 @@ export function Greeting() {
   }, []);
   return (
     <div>
-      <p className="text-sm text-stone-500">{date || "\u00a0"}</p>
+      <p className="text-sm text-subtle">{date || "\u00a0"}</p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{hello}</h1>
-      <p className="mt-2 text-stone-400">Pick a tool, drop in an image, and shape the render on the canvas.</p>
+      <p className="mt-2 text-muted">Pick a tool, drop in an image, and shape the render on the canvas.</p>
     </div>
   );
 }

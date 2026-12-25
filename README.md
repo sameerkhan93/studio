@@ -13,6 +13,20 @@ a staged room or a short video.
 | Refine | Edit part of an image (paint a mask), Upscale 2x/4x | Same / Clarity Upscaler |
 | Create | Render to video (5 or 10 s), Concept from text | Kling 2.5 Turbo Pro / Nano Banana 2 |
 
+## Landing page and themes
+
+- `/` is the landing page for architects; the studio lives at `/studio`, `/tools/<id>` and `/results`.
+- Motion (GSAP + ScrollTrigger, Lenis smooth scroll): a grid-lined intro loader with a counter (once
+  per session), a pinned hero where scrolling draws a house, fills its materials and turns it to dusk,
+  word-by-word text reveals, count-up stats with self-drawing rules, a sideways-scrolling architects
+  section, a numbered before/after slider with wipe transitions, an endless strip, rolling-letter
+  hover on links and a magnetic closing button. All of it switches off for people who ask their
+  system for reduced motion.
+- Themes: a concrete, ink and copper palette in light and dark. The switch is in the side menu and
+  the landing nav; the choice is saved, and first visits follow the system setting. Colours are CSS
+  variables in `app/globals.css`, used through Tailwind tokens such as `bg-surface`, `text-ink` and
+  `bg-accent`.
+
 ## The workspace
 
 Every tool opens in the same three-part workspace:

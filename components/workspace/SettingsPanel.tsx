@@ -38,16 +38,16 @@ interface Props {
 function Section({ title, icon, children, defaultOpen = true }: { title: string; icon: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <section className="rounded-xl border border-stone-800 bg-stone-900/60">
+    <section className="rounded-xl border border-line bg-surface">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-stone-200"
+        className="flex w-full items-center gap-2 px-3.5 py-2.5 text-left text-sm font-medium text-ink"
       >
-        <Icon name={icon} className="h-4 w-4 text-stone-400" />
+        <Icon name={icon} className="h-4 w-4 text-muted" />
         <span className="flex-1">{title}</span>
-        <Icon name="chevron" className={`h-3.5 w-3.5 text-stone-500 transition ${open ? "rotate-90" : ""}`} />
+        <Icon name="chevron" className={`h-3.5 w-3.5 text-subtle transition ${open ? "rotate-90" : ""}`} />
       </button>
       {open && <div className="space-y-3 px-3.5 pb-3.5">{children}</div>}
     </section>
@@ -65,7 +65,7 @@ function Segmented({ value, choices, onPick, label }: { value: string; choices: 
           aria-checked={value === c}
           onClick={() => onPick(c)}
           className={`rounded-lg border px-2.5 py-1 text-xs transition ${
-            value === c ? "border-amber-400 bg-amber-400/15 text-amber-100" : "border-stone-700 text-stone-300 hover:border-stone-500"
+            value === c ? "border-accent bg-accent/15 text-accent-ink" : "border-line-strong text-ink-2 hover:border-subtle"
           }`}
         >
           {c}
@@ -103,20 +103,20 @@ export function SettingsPanel(p: Props) {
 
   return (
     <aside aria-label="Settings" className="flex h-full flex-col">
-      <div className="border-b border-stone-800 px-4 py-3">
-        <h2 className="text-sm font-semibold text-stone-100">Settings</h2>
-        <p className="text-xs text-stone-500">{tool.name}</p>
+      <div className="border-b border-line px-4 py-3">
+        <h2 className="text-sm font-semibold text-ink">Settings</h2>
+        <p className="text-xs text-subtle">{tool.name}</p>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto p-3">
         {p.accessCodeRequired && (
-          <label className="block rounded-xl border border-stone-800 bg-stone-900/60 p-3.5 text-sm">
-            <span className="mb-1 block font-medium text-stone-200">Access code</span>
+          <label className="block rounded-xl border border-line bg-surface p-3.5 text-sm">
+            <span className="mb-1 block font-medium text-ink">Access code</span>
             <input
               type="password"
               value={p.accessCode}
               onChange={(e) => p.onAccessCode(e.target.value)}
-              className="w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-1.5"
+              className="w-full rounded-lg border border-line-strong bg-bg px-3 py-1.5"
             />
           </label>
         )}
@@ -126,12 +126,12 @@ export function SettingsPanel(p: Props) {
             {p.source ? (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.source} alt="Source" className="h-16 w-20 rounded-lg border border-stone-700 object-cover" />
+                <img src={p.source} alt="Source" className="h-16 w-20 rounded-lg border border-line-strong object-cover" />
                 <div className="flex flex-col gap-1 text-xs">
-                  <FilePick onPick={p.onPickSource} className="text-left text-amber-300 hover:text-amber-200">
+                  <FilePick onPick={p.onPickSource} className="text-left text-accent-ink hover:text-accent">
                     Replace image
                   </FilePick>
-                  <button type="button" onClick={p.onClearSource} className="text-left text-stone-400 hover:text-stone-200">
+                  <button type="button" onClick={p.onClearSource} className="text-left text-muted hover:text-ink">
                     Remove
                   </button>
                 </div>
@@ -139,11 +139,11 @@ export function SettingsPanel(p: Props) {
             ) : (
               <FilePick
                 onPick={p.onPickSource}
-                className="flex w-full flex-col items-center gap-1 rounded-lg border border-dashed border-stone-700 px-3 py-5 text-center text-xs text-stone-400 hover:border-amber-400/60 hover:text-stone-200"
+                className="flex w-full flex-col items-center gap-1 rounded-lg border border-dashed border-line-strong px-3 py-5 text-center text-xs text-muted hover:border-accent/60 hover:text-ink"
               >
                 <Icon name="upload" className="h-5 w-5" />
                 Drop on the canvas or click to upload
-                <span className="text-stone-500">{tool.input.hint}</span>
+                <span className="text-subtle">{tool.input.hint}</span>
               </FilePick>
             )}
           </Section>
@@ -157,10 +157,10 @@ export function SettingsPanel(p: Props) {
             maxLength={2000}
             placeholder={tool.notesPlaceholder}
             aria-label={tool.notesRequired ? "Description" : "Changes"}
-            className="w-full rounded-lg border border-stone-700 bg-stone-950 px-3 py-2 text-sm placeholder:text-stone-500"
+            className="w-full rounded-lg border border-line-strong bg-bg px-3 py-2 text-sm placeholder:text-subtle"
           />
           {tool.mask && (
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-subtle">
               {tool.mask === "required" ? "Paint the area to change on the canvas with the brush." : "Optional: paint an area on the canvas to change only that part."}
             </p>
           )}
@@ -170,13 +170,13 @@ export function SettingsPanel(p: Props) {
           <Section title="Look" icon="sparkle">
             {tool.styles && (
               <div>
-                <div className="mb-1.5 text-xs text-stone-400">Style</div>
+                <div className="mb-1.5 text-xs text-muted">Style</div>
                 <Segmented label="Style" value={s.style} choices={tool.styles} onPick={(c) => onChange({ style: c })} />
               </div>
             )}
             {tool.options?.map((o) => (
               <div key={o.id}>
-                <div className="mb-1.5 text-xs text-stone-400">{o.label}</div>
+                <div className="mb-1.5 text-xs text-muted">{o.label}</div>
                 <Segmented
                   label={o.label}
                   value={optionValue(tool, { options: s.options }, o.id)}
@@ -190,17 +190,17 @@ export function SettingsPanel(p: Props) {
 
         {tool.reference && (
           <Section title="Match a look" icon="gallery" defaultOpen={false}>
-            <p className="text-xs text-stone-500">Borrow materials, palette and mood from another image. Your upload keeps its layout and camera.</p>
+            <p className="text-xs text-subtle">Borrow materials, palette and mood from another image. Your upload keeps its layout and camera.</p>
             {p.reference ? (
               <div className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.reference} alt="Reference" className="h-14 w-20 rounded-lg border border-stone-700 object-cover" />
-                <button type="button" onClick={p.onClearReference} className="text-xs text-stone-400 hover:text-stone-200">
+                <img src={p.reference} alt="Reference" className="h-14 w-20 rounded-lg border border-line-strong object-cover" />
+                <button type="button" onClick={p.onClearReference} className="text-xs text-muted hover:text-ink">
                   Remove
                 </button>
               </div>
             ) : (
-              <FilePick onPick={p.onPickReference} className="rounded-lg border border-dashed border-stone-700 px-3 py-2 text-xs text-stone-400 hover:border-stone-500">
+              <FilePick onPick={p.onPickReference} className="rounded-lg border border-dashed border-line-strong px-3 py-2 text-xs text-muted hover:border-subtle">
                 + Add a reference image
               </FilePick>
             )}
@@ -215,8 +215,8 @@ export function SettingsPanel(p: Props) {
                 return (
                   <label key={inc.id} className="flex cursor-pointer items-start justify-between gap-3">
                     <span>
-                      <span className="block text-sm text-stone-200">{inc.label}</span>
-                      <span className="block text-xs text-stone-500">{inc.hint}</span>
+                      <span className="block text-sm text-ink">{inc.label}</span>
+                      <span className="block text-xs text-subtle">{inc.hint}</span>
                     </span>
                     <input
                       type="checkbox"
@@ -226,8 +226,8 @@ export function SettingsPanel(p: Props) {
                     />
                     <span
                       aria-hidden="true"
-                      className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition peer-focus-visible:ring-2 peer-focus-visible:ring-amber-400 ${
-                        on ? "bg-amber-400" : "bg-stone-700"
+                      className={`mt-0.5 flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition peer-focus-visible:ring-2 peer-focus-visible:ring-accent ${
+                        on ? "bg-accent" : "bg-line-strong"
                       }`}
                     >
                       <span className={`h-4 w-4 rounded-full bg-white transition ${on ? "translate-x-4" : ""}`} />
@@ -243,13 +243,13 @@ export function SettingsPanel(p: Props) {
           <Section title="Output" icon="fit">
             {variations && (
               <div>
-                <div className="mb-1.5 text-xs text-stone-400">Variations per run</div>
+                <div className="mb-1.5 text-xs text-muted">Variations per run</div>
                 <Segmented label="Variations per run" value={String(s.variations)} choices={["1", "2", "3", "4"]} onPick={(c) => onChange({ variations: Number(c) })} />
               </div>
             )}
             {tool.model === "edit" && (
               <div>
-                <div className="mb-1.5 text-xs text-stone-400">Quality</div>
+                <div className="mb-1.5 text-xs text-muted">Quality</div>
                 <Segmented
                   label="Quality"
                   value={s.quality === "final" ? "Final detail" : "Fast draft"}
@@ -260,7 +260,7 @@ export function SettingsPanel(p: Props) {
             )}
             {variations && (
               <div>
-                <div className="mb-1.5 text-xs text-stone-400">Size</div>
+                <div className="mb-1.5 text-xs text-muted">Size</div>
                 <Segmented label="Size" value={s.resolution} choices={["1K", "2K", "4K"]} onPick={(c) => onChange({ resolution: c as Resolution })} />
               </div>
             )}
@@ -268,18 +268,18 @@ export function SettingsPanel(p: Props) {
         )}
       </div>
 
-      <div className="border-t border-stone-800 p-3">
+      <div className="border-t border-line p-3">
         <button
           type="button"
           onClick={p.onGenerate}
           disabled={p.busy || !p.canGenerate}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-4 py-3 text-sm font-semibold text-stone-950 transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-on-accent transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           <Icon name="sparkle" />
           {p.busy ? `${p.phase}…` : tool.output === "video" ? "Make video" : "Generate"}
-          <span className="rounded-md bg-stone-950/15 px-1.5 py-0.5 text-xs font-medium">about ${p.cost.toFixed(2)}</span>
+          <span className="rounded-md bg-black/15 px-1.5 py-0.5 text-xs font-medium">about ${p.cost.toFixed(2)}</span>
         </button>
-        <p className="mt-1.5 text-center text-xs text-stone-500">{p.blocker ?? "Model list price per run"}</p>
+        <p className="mt-1.5 text-center text-xs text-subtle">{p.blocker ?? "Model list price per run"}</p>
       </div>
     </aside>
   );
